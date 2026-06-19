@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="StatsView">
+        <attr name="lineWidth" format="dimension" />
+        <attr name="colors" format="reference" />
+    </declare-styleable>
+</resources>
