@@ -1,11 +1,15 @@
 package ru.netology.statsview
 
 import android.content.Context
+import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.PointF
 import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.View
+import android.animation.ValueAnimator
+import android.view.animation.LinearInterpolator
 import androidx.core.content.withStyledAttributes
 import kotlin.math.min
 import kotlin.random.Random
@@ -39,9 +43,8 @@ class StatsView @JvmOverloads constructor(
         }
 
     private var progress = 0F
-    private var valueAnimator: android.animation.ValueAnimator? = null
-
-    private var center = android.graphics.PointF()
+    private var valueAnimator: ValueAnimator? = null
+    private var center = PointF()
     private var oval = RectF()
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -60,7 +63,7 @@ class StatsView @JvmOverloads constructor(
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        center = android.graphics.PointF(w / 2F, h / 2F)
+        center = PointF(w / 2F, h / 2F)
         oval = RectF(
             center.x - min(w, h) / 2F + lineWidth / 2,
             center.y - min(w, h) / 2F + lineWidth / 2,
@@ -69,14 +72,16 @@ class StatsView @JvmOverloads constructor(
         )
     }
 
-    override fun onDraw(canvas: android.graphics.Canvas) {
+    override fun onDraw(canvas: Canvas) {
         if (data.isEmpty()) return
 
         canvas.drawArc(oval, 0F, 360F, false, emptyPaint)
 
-        var startAngle = -90F
         val sum = data.sum()
         val normalized = if (sum > 0) data.map { it / sum } else data
+
+        val rotation = progress * 360F
+        var startAngle = -90F + rotation
 
         normalized.forEachIndexed { index, datum ->
             val angle = datum * 360F * progress
@@ -98,13 +103,13 @@ class StatsView @JvmOverloads constructor(
         }
         progress = 0F
 
-        valueAnimator = android.animation.ValueAnimator.ofFloat(0F, 1F).apply {
+        valueAnimator = ValueAnimator.ofFloat(0F, 1F).apply {
             addUpdateListener { anim ->
                 progress = anim.animatedValue as Float
                 invalidate()
             }
-            duration = 1000
-            interpolator = android.view.animation.LinearInterpolator()
+            duration = 1500
+            interpolator = LinearInterpolator()
         }.also {
             it.start()
         }
